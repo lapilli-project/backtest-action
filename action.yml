@@ -1,0 +1,149 @@
+# Generated from Lapilli v0.75.5's recipes/backtest/action.yml by
+# recipes/backtest/marketplace in lapilli-project/lapilli: do not edit it by hand.
+# The code it runs is lapilli-project/lapilli's recipes/backtest, at the commit
+# the tag v0.75.5 names. The documentation is
+# https://github.com/lapilli-project/lapilli/blob/v0.75.5/recipes/backtest/README.md
+name: Lapilli alert rules backtest
+description: Backtest the alert rules a pull request changes against your metric history, and comment the report on the pull request.
+author: Lapilli
+branding:
+  icon: bar-chart-2
+  color: gray-dark
+inputs:
+  version:
+    description: The Lapilli release to install, such as v0.48.0, checked against its SHA256SUMS. Default, the release this action is at, the first its own CHANGELOG.md names, so that the commit on the uses line pins the binary too.
+    default: ""
+  sha256:
+    description: The sha256 of the release's archive for the runner (lapilli-VERSION-linux-amd64.tar.gz), pinned, which a release replaced can't match. SHA256SUMS is checked either way. It is one release's; with the uses line moved to another release, nothing is installed until it is changed too.
+    default: ""
+  paths:
+    description: Where the rules are, files or directories in the repository, space-separated. Or render.
+    default: ""
+  loki-paths:
+    description: With serve-url and paths, where a Loki ruler's rule files are, files or directories in the repository, space-separated, none of paths; sent as a Loki ruler's, which serve backtests where its own rules hold one.
+    default: ""
+  render:
+    description: A command that writes the rules on its stdout, run in each commit's files, such as "helm template monitoring charts/monitoring". Or paths.
+    default: ""
+  render-prepare:
+    description: A command run in each commit's files before render, such as "helm dependency build charts/monitoring".
+    default: ""
+  incidents:
+    description: A file of incidents in the repository, read from the commit the pull request goes into, never the pull request's own.
+    default: ""
+  impact:
+    description: A PromQL expression that returns something while users are hurt, such as a 5xx ratio above 1% (--impact); its windows are incidents too, which the rules that differ are judged by. Given to lapilli as one argument, never split or expanded.
+    default: ""
+  impact-for:
+    description: How long impact must last in a series to be an incident (--impact-for), such as 10m; lapilli's default is 5m.
+    default: ""
+  match:
+    description: The labels a firing and an incident must agree on when both have them, comma-separated, such as service (a --match each).
+    default: ""
+  prometheus-url:
+    description: The Prometheus-compatible API the history is read from (--prometheus).
+    default: ""
+  auth:
+    description: The cloud whose managed Prometheus that is, its credentials those the job has (--auth aws, azure or google).
+    default: ""
+  google-project:
+    description: Google Cloud Managed Service for Prometheus's project, in place of prometheus-url (--google-project).
+    default: ""
+  aws-region:
+    description: The region to sign for, when the URL doesn't say (--aws-region).
+    default: ""
+  since:
+    description: How far back to replay (--since), such as 14d.
+    default: 7d
+  args:
+    description: More of lapilli verdict's flags, split at spaces, such as "--rules-select grafana_alert=1 --tz Asia/Seoul". A file they name in the checkout is refused, as the pull request's. An expression with spaces in it goes in impact.
+    default: ""
+  target:
+    description: The commit the pull request goes into, as the checkout has it. HEAD^1 is the merge commit's first parent; where the checkout isn't the merge GitHub made (ref pull_request.head.sha), the pull request's own commit, so the branch it goes into is taken instead (fetch-depth 0). A checkout that is neither the event's head nor that merge is refused with a gate or status. A branch's name is the branch in full (refs/remotes/NAME, then refs/heads/NAME), and one a tag has too is refused; give refs/remotes/origin/main, or a full hash. In a merge queue's run (merge_group), the base is the event's, merge_group.base_sha, and any but HEAD^1 is refused.
+    default: HEAD^1
+  key:
+    description: Tells apart the comments of several jobs on one pull request.
+    default: default
+  fail-on-error:
+    description: true fails the step when the backtest does, or a rule that differs couldn't be replayed, whatever why, once the comment says so.
+    default: "false"
+  fail-on-recording:
+    description: false leaves out of fail-on-error and fail-missed the rules that read a recording rule the change alters and couldn't be replayed with it. true (the default) fails them for a pull request that changes a recording rule while an alert reads any name (a selector with no name), or serve's room for rules alike on both sides is passed.
+    default: "true"
+  alertmanager-config:
+    description: Alertmanager's configuration file in the repository, read from both commits, so that the comment starts with the pages before and after, and a change to the routing shows in them (docs/notifications-worked-out.md).
+    default: ""
+  expect:
+    description: An expectations file in the repository (docs/design/expectations.md), read from both commits; the rules that differ are held to it, and the comment says what the change broke.
+    default: ""
+  fail-on-expectations:
+    description: true fails the step when the change breaks an expectation the rules in place meet, once the comment says which.
+    default: "false"
+  fail-no-expectation:
+    description: true fails the step when the change adds a rule no expectation holds.
+    default: "false"
+  fail-missed:
+    description: true, with incidents or impact, fails the step when the change leaves an incident a rule caught before it caught by no rule after it, once the comment says which (lapilli's --fail-missed); also when a rule that differs couldn't be replayed, as what it catches can't be judged. With serve-url, serve's incidents judge, the rules left alone by serve's record of them.
+    default: "false"
+  status:
+    description: true also sets a commit status, lapilli/backtest (with key, lapilli/backtest/KEY), on the pull request's head commit, or in a merge queue's run (merge_group) on the merge group's head, pending while the step runs and success or failure as it ends, linking to the run, which a branch rule can require; the token needs statuses write (the job's permissions statuses write).
+    default: "false"
+  promtool:
+    description: promtool on the runner, its path or its name on PATH, outside the checkout (install it in a step before), which runs the scenarios expect names (scenarios, promtool's own test files) of the rules that differ, before and after, each against the rule's group as Lapilli writes it; with fail-on-expectations, a scenario that couldn't be run after the change fails the step too. Without it, each scenario is not known. Refused with serve-url, which runs none.
+    default: ""
+  token:
+    description: A token that may comment on the pull request.
+    default: ${{ github.token }}
+  login:
+    description: The account the token comments as, for a GitHub App's token (NAME[bot]). GitHub says it for a person's, and the job's own is github-actions[bot].
+    default: ""
+  serve-url:
+    description: lapilli serve's backtest port (--backtest-listen), such as https://lapilli-ci.example.com, to send the rules to instead of installing Lapilli; serve backtests them with its own access to the history, judged by its record. https, or plain http, through no proxy, to a Service in the cluster (FULLNAME-backtest.NAMESPACE.svc:8084). It needs audience, and the job's permissions id-token write. Serve decides where the history is and what judges the firings, so prometheus-url, auth, google-project, aws-region, incidents, impact, impact-for and match are refused with it, and of args only --tz and --rules-select are taken.
+    default: ""
+  audience:
+    description: The audience of the ID token asked of GitHub for serve-url, as serve's trust file names it for this repository; serve-url itself, as no other service takes it. Another is refused unless audience-any is true. A cloud's audience (sts.amazonaws.com, api://AzureADTokenExchange, //iam.googleapis.com/...) and GitHub's default (https://github.com/OWNER) are refused either way, as other services take a token for them. The token is masked in the job's log.
+    default: ""
+  audience-any:
+    description: true to take an audience other than serve-url, for a trust file whose audience is another; the step's log says so.
+    default: "false"
+  serve-wait:
+    description: How long to wait for serve-url's report, such as 30m (the default); past it, the backtest is cancelled, and the comment says so.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: lapilli-project/lapilli/recipes/backtest@3903d4dfbdc4be3ba77d3025c53d85fa774cae12 # v0.75.5
+      with:
+        version: ${{ inputs.version }}
+        sha256: ${{ inputs.sha256 }}
+        paths: ${{ inputs.paths }}
+        loki-paths: ${{ inputs.loki-paths }}
+        render: ${{ inputs.render }}
+        render-prepare: ${{ inputs.render-prepare }}
+        incidents: ${{ inputs.incidents }}
+        impact: ${{ inputs.impact }}
+        impact-for: ${{ inputs.impact-for }}
+        match: ${{ inputs.match }}
+        prometheus-url: ${{ inputs.prometheus-url }}
+        auth: ${{ inputs.auth }}
+        google-project: ${{ inputs.google-project }}
+        aws-region: ${{ inputs.aws-region }}
+        since: ${{ inputs.since }}
+        args: ${{ inputs.args }}
+        target: ${{ inputs.target }}
+        key: ${{ inputs.key }}
+        fail-on-error: ${{ inputs.fail-on-error }}
+        fail-on-recording: ${{ inputs.fail-on-recording }}
+        alertmanager-config: ${{ inputs.alertmanager-config }}
+        expect: ${{ inputs.expect }}
+        fail-on-expectations: ${{ inputs.fail-on-expectations }}
+        fail-no-expectation: ${{ inputs.fail-no-expectation }}
+        fail-missed: ${{ inputs.fail-missed }}
+        status: ${{ inputs.status }}
+        promtool: ${{ inputs.promtool }}
+        token: ${{ inputs.token }}
+        login: ${{ inputs.login }}
+        serve-url: ${{ inputs.serve-url }}
+        audience: ${{ inputs.audience }}
+        audience-any: ${{ inputs.audience-any }}
+        serve-wait: ${{ inputs.serve-wait }}
