@@ -1,8 +1,8 @@
-# Generated from Lapilli v0.75.5's recipes/backtest/action.yml by
+# Generated from Lapilli v0.75.6's recipes/backtest/action.yml by
 # recipes/backtest/marketplace in lapilli-project/lapilli: do not edit it by hand.
 # The code it runs is lapilli-project/lapilli's recipes/backtest, at the commit
-# the tag v0.75.5 names. The documentation is
-# https://github.com/lapilli-project/lapilli/blob/v0.75.5/recipes/backtest/README.md
+# the tag v0.75.6 names. The documentation is
+# https://github.com/lapilli-project/lapilli/blob/v0.75.6/recipes/backtest/README.md
 name: Lapilli alert rules backtest
 description: Backtest the alert rules a pull request changes against your metric history, and comment the report on the pull request.
 author: Lapilli
@@ -112,7 +112,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: lapilli-project/lapilli/recipes/backtest@3903d4dfbdc4be3ba77d3025c53d85fa774cae12 # v0.75.5
+    - uses: lapilli-project/lapilli/recipes/backtest@5f1150fc4d06415ef15f67dfb3bfffee0e98dfe8 # v0.75.6
       with:
         version: ${{ inputs.version }}
         sha256: ${{ inputs.sha256 }}
